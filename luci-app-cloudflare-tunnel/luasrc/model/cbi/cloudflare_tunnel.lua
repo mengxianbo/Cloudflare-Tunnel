@@ -2,7 +2,7 @@ local sys = require "luci.sys"
 local uci = require "luci.model.uci".cursor()
 
 m = Map("cloudflare_tunnel", translate("Cloudflare Tunnel"),
-	translate("GitHub：https://github.com/mengxianbo\n导入现有 Tunnel Token，建立路由器到 Cloudflare 的出站连接。此插件不会修改网络、DNS 或防火墙设置。"))
+	translate("作者：https://github.com/mengxianbo\n导入现有 Tunnel Token，建立路由器到 Cloudflare 的出站连接。此插件不会修改网络、DNS 或防火墙设置。"))
 
 s = m:section(TypedSection, "tunnel", translate("隧道列表"))
 s.addremove = true
