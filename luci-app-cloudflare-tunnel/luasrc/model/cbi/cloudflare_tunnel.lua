@@ -8,7 +8,6 @@ s = m:section(TypedSection, "tunnel", translate("隧道列表"))
 s.addremove = true
 s.anonymous = true
 s.sortable = true
-s.template = "cbi/tblsection"
 
 s.remove = function(self, section)
 	sys.call("/etc/init.d/cloudflare-tunnel stop_tunnel " .. section .. " >/dev/null 2>&1")
