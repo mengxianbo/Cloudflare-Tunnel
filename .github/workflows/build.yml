@@ -175,8 +175,6 @@ jobs:
             count=0
             for file in "$dir"/*.ipk; do
               test -f "$file"
-              cp "$file" "release-assets/${file##*/}"
-              mv "release-assets/${file##*/}" "release-assets/${file##*/}" 2>/dev/null || true
               base="${file##*/}"
               cp "$file" "release-assets/${base%.ipk}-${arch}.ipk"
               count=$((count + 1))
