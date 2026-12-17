@@ -13,7 +13,7 @@ on:
     - cron: '*/15 * * * *'
 
 permissions:
-  contents: write
+  contents: read
   actions: read
 
 concurrency:
@@ -152,6 +152,9 @@ jobs:
 
   publish-release:
     name: Publish GitHub Release
+    permissions:
+      contents: write
+      actions: read
     needs: [gate, build]
     if: needs.gate.outputs.should_build == 'true' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
