@@ -1,6 +1,2 @@
-config cloudflare_tunnel 'main'
-	option enabled '0'
-	option token ''
-	option loglevel 'info'
-	option protocol 'auto'
-	option metrics '127.0.0.1:20241'
+# Each tunnel is stored as an independent UCI section.
+# Add entries from LuCI; do not put a token in this template.
