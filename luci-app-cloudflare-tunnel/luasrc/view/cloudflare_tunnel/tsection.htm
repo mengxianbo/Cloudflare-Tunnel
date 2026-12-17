@@ -1,0 +1,102 @@
+<div class="cbi-section cloudflare-tunnel-list" id="cbi-<%=self.config%>-<%=self.sectiontype%>">
+	<% if self.title and #self.title > 0 then -%>
+		<h3><%=self.title%></h3>
+	<%- end %>
+	<% if self.error_msg and #self.error_msg > 0 then -%>
+		<div class="cbi-section-error"><%=self.error_msg%></div>
+	<%- end %>
+	<% local edit_id = luci.http.formvalue("edit") or "" -%>
+	<% local isempty = true -%>
+	<% for i, k in ipairs(self:cfgsections()) do -%>
+		<% section = k; isempty = false -%>
+		<div class="cloudflare-tunnel-card" data-tunnel-id="<%=k%>" data-edit="<%=k == edit_id and "1" or "0"%>">
+			<div class="cloudflare-tunnel-summary" role="button" tabindex="0" aria-expanded="false">
+				<div class="cloudflare-tunnel-summary-main">
+					<span class="cloudflare-tunnel-name"><%=pcdata(self.map:get(k, "name") or translate("未命名隧道"))%></span>
+					<span class="cloudflare-tunnel-meta"><%=pcdata(self.map:get(k, "protocol") or "auto")%></span>
+				</div>
+				<span class="cloudflare-tunnel-state"><% if self.map:get(k, "enabled") == "1" then %><%:已启用自启动%><% else %><%:未启用自启动%><% end %></span>
+				<span class="cloudflare-tunnel-chevron" aria-hidden="true">⌄</span>
+			</div>
+			<% if self.addremove then -%>
+				<div class="cbi-section-remove cloudflare-tunnel-remove">
+					<input type="submit" name="cbi.rts.<%=self.config%>.<%=k%>" onclick="this.form.cbi_state='del-section'; return true" value="<%:删除%>" class="btn cbi-button" />
+				</div>
+			<%- end %>
+			<div class="cbi-section-node cloudflare-tunnel-details" id="cbi-<%=self.config%>-<%=k%>">
+				<%+cbi/ucisection%>
+			</div>
+		</div>
+	<%- end %>
+	<% if isempty then -%>
+		<div class="cloudflare-tunnel-empty"></div>
+	<%- end %>
+	<% if self.addremove then -%>
+		<div class="cbi-section-create">
+			<input type="submit" class="btn cbi-button cbi-button-add" name="cbi.cts.<%=self.config%>.<%=self.sectiontype%>.<%=section or ""%>" value="<%:添加隧道%>" />
+		</div>
+	<%- end %>
+</div>
+<style>
+.cloudflare-tunnel-list .cloudflare-tunnel-card{position:relative;margin:0 0 12px;padding:0;border:1px solid var(--border-color-medium,#d8dce2);border-radius:12px;background:var(--background-color-low,#f7f8fa);overflow:hidden}
+.cloudflare-tunnel-list .cloudflare-tunnel-summary{display:flex;align-items:center;gap:12px;min-height:58px;padding:12px 16px;cursor:pointer;user-select:none}
+.cloudflare-tunnel-list .cloudflare-tunnel-summary-main{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.cloudflare-tunnel-list .cloudflare-tunnel-name{font-weight:600;overflow-wrap:anywhere}
+.cloudflare-tunnel-list .cloudflare-tunnel-meta,.cloudflare-tunnel-list .cloudflare-tunnel-state{font-size:.86em;color:var(--color-muted,#687386)}
+.cloudflare-tunnel-list .cloudflare-tunnel-chevron{font-size:20px;transition:transform .18s ease}
+.cloudflare-tunnel-list .cloudflare-tunnel-card.is-open .cloudflare-tunnel-chevron{transform:rotate(180deg)}
+.cloudflare-tunnel-list .cloudflare-tunnel-details{display:none;padding:8px 16px 16px;border-top:1px solid var(--border-color-medium,#d8dce2)}
+.cloudflare-tunnel-list .cloudflare-tunnel-card.is-open .cloudflare-tunnel-details{display:block}
+.cloudflare-tunnel-list .cloudflare-tunnel-remove{position:absolute;right:52px;top:14px;z-index:2}
+.cloudflare-tunnel-list .cloudflare-tunnel-remove input{font-size:.82em;padding:4px 10px}
+.cloudflare-tunnel-list .cloudflare-tunnel-card .cbi-value{max-width:100%}
+.cloudflare-tunnel-list .cloudflare-tunnel-card input,.cloudflare-tunnel-list .cloudflare-tunnel-card select{max-width:100%;box-sizing:border-box}
+.cloudflare-tunnel-list .cloudflare-tunnel-empty{display:none}
+@media(max-width:600px){.cloudflare-tunnel-list .cloudflare-tunnel-summary{gap:7px;padding:11px}.cloudflare-tunnel-list .cloudflare-tunnel-state{max-width:100px;text-align:right}.cloudflare-tunnel-list .cloudflare-tunnel-details{padding:8px 10px 12px}.cloudflare-tunnel-list .cloudflare-tunnel-remove{right:42px;top:12px}}
+</style>
+<script>
+(function() {
+	function initTunnelCards() {
+		var root = document.querySelector('.cloudflare-tunnel-list');
+		if (!root || root.dataset.ready === '1') return;
+		root.dataset.ready = '1';
+		var cards = root.querySelectorAll('.cloudflare-tunnel-card');
+		var form = root.closest('form');
+		var justSaved = false;
+		try { justSaved = sessionStorage.getItem('cloudflare-tunnel-saved') === '1'; sessionStorage.removeItem('cloudflare-tunnel-saved'); } catch(e) {}
+		cards.forEach(function(card) {
+			var head = card.querySelector('.cloudflare-tunnel-summary');
+			var name = card.querySelector('input[name$=".name"]');
+			var label = card.querySelector('.cloudflare-tunnel-name');
+			var state = card.querySelector('.cloudflare-tunnel-state');
+			var enabled = card.querySelector('input[name$=".enabled"]');
+			if (name && label) {
+				var updateName = function(){ label.textContent = name.value || '未命名隧道'; };
+				name.addEventListener('input', updateName);
+				updateName();
+			}
+			if (enabled && state) {
+				var updateState = function(){ state.textContent = enabled.checked ? '已启用自启动' : '未启用自启动'; };
+				enabled.addEventListener('change', updateState);
+				updateState();
+			}
+			function toggle() {
+				var open = !card.classList.contains('is-open');
+				cards.forEach(function(other){ other.classList.remove('is-open'); var h=other.querySelector('.cloudflare-tunnel-summary'); if(h) h.setAttribute('aria-expanded','false'); });
+				if (open) { card.classList.add('is-open'); head.setAttribute('aria-expanded','true'); }
+			}
+			head.addEventListener('click', function(ev){ if (ev.target.closest('button,input,a')) return; toggle(); });
+			head.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle(); } });
+			if (!justSaved && card.dataset.edit === '1') { card.classList.add('is-open'); head.setAttribute('aria-expanded','true'); }
+		});
+		if (form) form.addEventListener('submit', function(ev) {
+			var submitter = ev.submitter;
+			if (submitter && (submitter.name || '').indexOf('cbi.rts.') === 0) return;
+			if (submitter && (submitter.name || '').indexOf('cbi.cts.') === 0) return;
+			try { sessionStorage.setItem('cloudflare-tunnel-saved','1'); } catch(e) {}
+		});
+	}
+	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initTunnelCards);
+	else initTunnelCards();
+})();
+</script>
