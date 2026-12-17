@@ -8,7 +8,6 @@ on:
       - 'luci-app-cloudflare-tunnel/**'
       - 'cloudflared/**'
       - '.github/workflows/build.yml'
-  # If the current main commit has not built successfully, retry automatically.
   schedule:
     - cron: '*/15 * * * *'
 
@@ -93,8 +92,6 @@ jobs:
           PACKAGES: luci-app-cloudflare-tunnel cloudflared
           NO_REFRESH_CHECK: true
           BUILD_LOG: 1
-          # Package-index generation is unnecessary for standalone IPK artifacts.
-          # It fails in this SDK environment after both package compile targets finish.
           INDEX: 0
 
       - name: Verify both expected IPK packages exist
@@ -102,11 +99,13 @@ jobs:
         run: |
           set -euo pipefail
           find bin -type f -name '*.ipk' -print
-          find bin -type f -name 'cloudflared_*.ipk' | grep -q .
-          find bin -type f -name 'luci-app-cloudflare-tunnel_*.ipk' | grep -q .
           mkdir -p verified-ipk
-          find bin -type f \\( -name 'cloudflared_*.ipk' -o -name 'luci-app-cloudflare-tunnel_*.ipk' \\) -exec cp -v {} verified-ipk/ \\;
+          find bin -type f -name 'cloudflared_*.ipk' -exec cp -v {} verified-ipk/ \;
+          find bin -type f -name 'luci-app-cloudflare-tunnel_*.ipk' -exec cp -v {} verified-ipk/ \;
+          test "$(find verified-ipk -maxdepth 1 -name 'cloudflared_*.ipk' | wc -l)" -eq 1
+          test "$(find verified-ipk -maxdepth 1 -name 'luci-app-cloudflare-tunnel_*.ipk' | wc -l)" -eq 1
           test "$(find verified-ipk -maxdepth 1 -name '*.ipk' | wc -l)" -eq 2
+          ls -lh verified-ipk/
 
       - name: Upload verified IPK packages
         if: success()
