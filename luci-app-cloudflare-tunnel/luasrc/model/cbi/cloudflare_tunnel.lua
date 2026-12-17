@@ -64,7 +64,7 @@ enabled.default = "0"
 local status = s:option(DummyValue, "_status", translate("运行状态"))
 status.cfgvalue = function(self, section)
 	local svc = "cloudflare-tunnel-" .. section
-	local cmd = "ubus call service list " .. string.format("%q", '{"name":"' .. svc .. '"}') .. " 2>/dev/null | jsonfilter -e '@["' .. svc .. '"].instances.main.running' 2>/dev/null"
+	local cmd = "ubus call service list " .. string.format("%q", '{"name":"' .. svc .. '"}') .. " 2>/dev/null | jsonfilter -e " .. string.format("%q", "@['" .. svc .. "'].instances.main.running") .. " 2>/dev/null"
 	local running = sys.exec(cmd):gsub("%s+", "")
 	return running == "true" and translate("运行中") or translate("未运行")
 end
