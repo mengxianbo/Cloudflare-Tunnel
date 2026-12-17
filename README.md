@@ -1,6 +1,6 @@
 # Cloudflare Tunnel for OpenWrt
 
-独立中文 LuCI 多隧道管理插件。基于 Cloudflare 官方 `cloudflared`，使用用户在 Cloudflare Zero Trust 中创建的 **Tunnel Token** 接入；默认直连 Cloudflare，不依赖 OpenRung、PassWall 或其他代理插件。
+独立中文 LuCI 多隧道管理插件。基于 Cloudflare 官方 `cloudflared`，使用用户在 Cloudflare Zero Trust 中创建的 **Tunnel Token** 接入；默认直连 Cloudflare，不依赖 其他代理插件。
 
 <details>
 <summary>目录</summary>
