@@ -22,6 +22,7 @@ s.add = function(self, section)
 		name = "新建隧道",
 		token = "",
 		target = "",
+		service_type = "http",
 		protocol = "auto",
 		enabled = "0"
 	})
@@ -46,11 +47,23 @@ token.write = function(self, section, value)
 	end
 end
 
-target = s:option(Value, "target", translate("内网目标地址"))
-target.rmempty = false
-target.placeholder = "例如：http://192.168.1.100:8080"
+service_type = s:option(ListValue, "service_type", translate("服务类型"))
+service_type:value("http", "HTTP")
+service_type:value("https", "HTTPS")
+service_type:value("ssh", "SSH")
+service_type:value("tcp", translate("普通 TCP（数据库、其他 TCP 服务）"))
+service_type:value("rdp", "RDP（远程桌面）")
+service_type:value("smb", "SMB（文件共享）")
+service_type.default = "http"
+service_type.rmempty = false
+service_type.description = translate("用于核对 Cloudflare 后台 Published Application 的 Service 类型；不会自动修改 Cloudflare 后台路由。")
 
-protocol = s:option(ListValue, "protocol", translate("连接协议"))
+target = s:option(Value, "target", translate("内网目标地址和端口"))
+target.rmempty = false
+target.placeholder = "例如：192.168.1.100:22"
+target.description = translate("只填写内网主机地址:端口。Cloudflare 后台 Service URL 需按服务类型添加对应前缀，例如 SSH 用 ssh://192.168.1.100:22，HTTP 用 http://192.168.1.100:8080。IPv6 地址请使用方括号。")
+
+protocol = s:option(ListValue, "protocol", translate("Tunnel 传输协议"))
 protocol:value("auto", translate("自动"))
 protocol:value("quic", "QUIC")
 protocol:value("http2", "HTTP/2")
