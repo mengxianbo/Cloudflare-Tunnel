@@ -1,51 +1,118 @@
 #!/bin/sh /etc/rc.common
 
-USE_PROCD=1
 START=95
 STOP=10
+EXTRA_COMMANDS="start_tunnel stop_tunnel restart_tunnel"
+EXTRA_HELP="\tstart_tunnel <id>  Start one configured tunnel\n\tstop_tunnel <id>   Stop one configured tunnel\n\trestart_tunnel <id> Restart one configured tunnel"
 
 PROG=/usr/bin/cloudflared
-CONFIG=/etc/config/cloudflare_tunnel
 RUNDIR=/var/run/cloudflare-tunnel
 
-get_value() {
-	uci -q get "cloudflare_tunnel.main.$1"
+valid_id() {
+	case "$1" in
+		''|*[!a-zA-Z0-9_]*) return 1 ;;
+	esac
+	[ "${#1}" -le 48 ]
 }
 
-start_service() {
-	[ "$(get_value enabled)" = "1" ] || return 0
-	[ -x "$PROG" ] || { logger -t cloudflare-tunnel "cloudflared binary not installed"; return 1; }
+service_name() {
+	printf 'cloudflare-tunnel-%s' "$1"
+}
 
-	local token
-	token="$(get_value token)"
-	[ -n "$token" ] || { logger -t cloudflare-tunnel "Tunnel Token is empty"; return 1; }
+token_path() {
+	printf '%s/%s.token' "$RUNDIR" "$1"
+}
+
+load_tunnel() {
+	local id="$1"
+	uci -q get "cloudflare_tunnel.$id"
+}
+
+start_one() {
+	local id="$1" enabled="$2" protocol="$3" token name target svc tokenfile payload
+	valid_id "$id" || return 1
+	[ -x "$PROG" ] || { logger -t cloudflare-tunnel "cloudflared binary not installed"; return 1; }
+	[ "$enabled" = "1" ] || return 0
+	[ "$protocol" = "quic" ] || [ "$protocol" = "http2" ] || protocol=auto
+	token="$(uci -q get "cloudflare_tunnel.$id.token")"
+	[ -n "$token" ] || { logger -t cloudflare-tunnel "Tunnel $id has no token"; return 1; }
 
 	mkdir -p "$RUNDIR"
 	chmod 700 "$RUNDIR"
-	printf '%s' "$token" > "$RUNDIR/token"
-	chmod 600 "$RUNDIR/token"
+	tokenfile="$(token_path "$id")"
+	umask 077
+	printf '%s' "$token" > "$tokenfile"
+	chmod 600 "$tokenfile"
 	unset token
 
-	local loglevel protocol metrics
-	loglevel="$(get_value loglevel)"
-	protocol="$(get_value protocol)"
-	metrics="$(get_value metrics)"
-	[ -n "$loglevel" ] || loglevel=info
-	[ -n "$protocol" ] || protocol=auto
-	[ -n "$metrics" ] || metrics=127.0.0.1:20241
-
-	procd_open_instance
-	procd_set_param command "$PROG" tunnel --no-autoupdate --loglevel "$loglevel" --protocol "$protocol" --metrics "$metrics" run --token-file "$RUNDIR/token"
-	procd_set_param respawn 3600 5 5
-	procd_set_param stdout 1
-	procd_set_param stderr 1
-	procd_close_instance
+	svc="$(service_name "$id")"
+	# Each tunnel is a separate procd service, so start/stop/restart never
+	# signals or reloads another tunnel. The token is read from a root-only
+	# tmpfs file and is never placed in the process command line.
+	payload="{\"name\":\"$svc\",\"instances\":{\"main\":{\"command\":[\"$PROG\",\"tunnel\",\"--no-autoupdate\",\"--loglevel\",\"info\",\"--protocol\",\"$protocol\",\"run\",\"--token-file\",\"$tokenfile\"],\"respawn\":[3600,5,5],\"stdout\":true,\"stderr\":true}}}"
+	ubus call service add "$payload" >/dev/null 2>&1
+	local rc=$?
+	if [ "$rc" -ne 0 ]; then
+		rm -f "$tokenfile"
+		logger -t cloudflare-tunnel "Failed to start tunnel $id"
+		return "$rc"
+	fi
+	name="$(uci -q get "cloudflare_tunnel.$id.name")"
+	logger -t cloudflare-tunnel "Started tunnel $id ($name)"
+	return 0
 }
 
-stop_service() {
-	rm -f "$RUNDIR/token"
+stop_one() {
+	local id="$1" svc tokenfile
+	valid_id "$id" || return 1
+	svc="$(service_name "$id")"
+	ubus call service delete "{\"name\":\"$svc\"}" >/dev/null 2>&1
+	tokenfile="$(token_path "$id")"
+	rm -f "$tokenfile"
+	logger -t cloudflare-tunnel "Stopped tunnel $id"
 }
 
-service_triggers() {
-	procd_add_reload_trigger cloudflare_tunnel
+start_tunnel() {
+	local id="$1" enabled protocol
+	valid_id "$id" || { echo "Invalid tunnel ID" >&2; return 1; }
+	enabled="$(uci -q get "cloudflare_tunnel.$id.enabled")"
+	protocol="$(uci -q get "cloudflare_tunnel.$id.protocol")"
+	[ -n "$(uci -q get "cloudflare_tunnel.$id")" ] || return 1
+	start_one "$id" 1 "$protocol"
+}
+
+stop_tunnel() {
+	stop_one "$1"
+}
+
+restart_tunnel() {
+	local id="$1"
+	stop_one "$id"
+	sleep 1
+	start_tunnel "$id"
+}
+
+start() {
+	[ -x "$PROG" ] || { logger -t cloudflare-tunnel "cloudflared binary not installed"; return 1; }
+	mkdir -p "$RUNDIR"
+	chmod 700 "$RUNDIR"
+	config_load cloudflare_tunnel
+	config_foreach boot_tunnel tunnel
+}
+
+boot_tunnel() {
+	local id="$1" enabled protocol
+	enabled="$(uci -q get "cloudflare_tunnel.$id.enabled")"
+	[ "$enabled" = "1" ] || return 0
+	protocol="$(uci -q get "cloudflare_tunnel.$id.protocol")"
+	start_one "$id" "$enabled" "$protocol"
+}
+
+stop() {
+	config_load cloudflare_tunnel
+	config_foreach stop_tunnel_section tunnel
+}
+
+stop_tunnel_section() {
+	stop_one "$1"
 }
