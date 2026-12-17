@@ -74,6 +74,17 @@ jobs:
           file cloudflared/files/usr/bin/cloudflared
           test -s cloudflared/files/usr/bin/cloudflared
 
+      - name: Arrange packages in standard OpenWrt feed directories
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p applications net
+          mv luci-app-cloudflare-tunnel applications/luci-app-cloudflare-tunnel
+          mv cloudflared net/cloudflared
+          test -f applications/luci-app-cloudflare-tunnel/Makefile
+          test -f net/cloudflared/Makefile
+          test -x net/cloudflared/files/usr/bin/cloudflared
+
       - name: Build packages with OpenWrt SDK
         uses: openwrt/gh-action-sdk@v8
         env:
