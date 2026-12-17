@@ -1,5 +1,4 @@
 local sys = require "luci.sys"
-local fs = require "nixio.fs"
 
 m = Map("cloudflare_tunnel", translate("Cloudflare Tunnel"),
 	translate("导入现有 Tunnel Token，建立路由器到 Cloudflare 的出站连接。此插件不会修改网络、DNS 或防火墙设置。"))
@@ -51,9 +50,12 @@ status.cfgvalue = function()
 	return running and translate("运行中") or translate("未运行")
 end
 
-local log = m:section(SimpleSection)
-log.template = "cbi/simple"
-log.title = translate("运行日志")
-log.description = translate("日志可在系统日志中查看；Token 不会主动写入日志。")
+-- Render logs as a normal CBI value. Do not depend on the optional
+-- cbi/simple template, which is not shipped by every LuCI installation.
+local log = s:option(DummyValue, "_log", translate("运行日志"))
+log.description = translate("显示最近的 cloudflared 服务日志；Token 不会主动写入日志。")
+log.cfgvalue = function()
+	return sys.exec("logread -e cloudflared -e cloudflare-tunnel 2>/dev/null | tail -n 80")
+end
 
 return m
