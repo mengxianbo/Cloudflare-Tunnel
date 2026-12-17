@@ -16,7 +16,7 @@
 					<span class="cloudflare-tunnel-meta"><%=pcdata(string.upper(self.map:get(k, "service_type") or "http"))%> · Tunnel <%=pcdata(self.map:get(k, "protocol") or "auto")%></span>
 				</div>
 				<span class="cloudflare-tunnel-state"><% if self.map:get(k, "enabled") == "1" then %><%:已启用自启动%><% else %><%:未启用自启动%><% end %></span>
-				<span class="cloudflare-tunnel-chevron" aria-hidden="true">⌄</span>
+				<span class="cloudflare-tunnel-toggle-text">编辑</span>
 			</div>
 			<% if self.addremove then -%>
 				<div class="cbi-section-remove cloudflare-tunnel-remove">
@@ -43,8 +43,8 @@
 .cloudflare-tunnel-list .cloudflare-tunnel-summary-main{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
 .cloudflare-tunnel-list .cloudflare-tunnel-name{font-weight:600;overflow-wrap:anywhere}
 .cloudflare-tunnel-list .cloudflare-tunnel-meta,.cloudflare-tunnel-list .cloudflare-tunnel-state{font-size:.86em;color:var(--color-muted,#687386)}
-.cloudflare-tunnel-list .cloudflare-tunnel-chevron{font-size:20px;transition:transform .18s ease}
-.cloudflare-tunnel-list .cloudflare-tunnel-card.is-open .cloudflare-tunnel-chevron{transform:rotate(180deg)}
+.cloudflare-tunnel-list .cloudflare-tunnel-toggle-text{display:inline-flex;align-items:center;justify-content:center;min-width:54px;padding:5px 8px;border:1px solid var(--border-color-medium,#d8dce2);border-radius:6px;font-size:.88em;letter-spacing:2px;white-space:nowrap;color:var(--primary-color,#2563eb)}
+.cloudflare-tunnel-list .cloudflare-tunnel-card.is-open .cloudflare-tunnel-toggle-text{color:var(--color-base,#333)}
 .cloudflare-tunnel-list .cloudflare-tunnel-details{display:none;padding:8px 16px 16px;border-top:1px solid var(--border-color-medium,#d8dce2)}
 .cloudflare-tunnel-list .cloudflare-tunnel-card.is-open .cloudflare-tunnel-details{display:block}
 .cloudflare-tunnel-list .cloudflare-tunnel-remove{position:absolute;right:52px;top:14px;z-index:2}
@@ -80,14 +80,21 @@
 				enabled.addEventListener('change', updateState);
 				updateState();
 			}
+			function setCardOpen(target, open) {
+				var action = target.querySelector('.cloudflare-tunnel-toggle-text');
+				target.classList.toggle('is-open', open);
+				var h = target.querySelector('.cloudflare-tunnel-summary');
+				if (h) h.setAttribute('aria-expanded', open ? 'true' : 'false');
+				if (action) action.textContent = open ? '折叠' : '编辑';
+			}
 			function toggle() {
 				var open = !card.classList.contains('is-open');
-				cards.forEach(function(other){ other.classList.remove('is-open'); var h=other.querySelector('.cloudflare-tunnel-summary'); if(h) h.setAttribute('aria-expanded','false'); });
-				if (open) { card.classList.add('is-open'); head.setAttribute('aria-expanded','true'); }
+				cards.forEach(function(other){ setCardOpen(other, false); });
+				if (open) setCardOpen(card, true);
 			}
 			head.addEventListener('click', function(ev){ if (ev.target.closest('button,input,a')) return; toggle(); });
 			head.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle(); } });
-			if (!justSaved && card.dataset.edit === '1') { card.classList.add('is-open'); head.setAttribute('aria-expanded','true'); }
+			if (!justSaved && card.dataset.edit === '1') setCardOpen(card, true);
 		});
 		if (form) form.addEventListener('submit', function(ev) {
 			var submitter = ev.submitter;
