@@ -43,12 +43,10 @@ token.write = function(self, section, value)
 		self.map.uci:set("cloudflare_tunnel", section, "token", value)
 	end
 end
-token.description = translate("填写此条 Tunnel 专属 Token。Token 保存在路由器配置中，请勿分享。")
 
 target = s:option(Value, "target", translate("内网目标地址"))
 target.rmempty = false
 target.placeholder = "例如：http://192.168.1.100:8080"
-target.description = translate("仅作配置记录和核对；实际 Service URL 必须在 Cloudflare 后台对应 Tunnel 的 Published Application Route 中设置。路由器本机服务可使用 localhost，其他设备填写其 LAN IP。")
 
 protocol = s:option(ListValue, "protocol", translate("连接协议"))
 protocol:value("auto", translate("自动"))
