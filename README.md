@@ -222,15 +222,6 @@ opkg remove cloudflared
 - **本机服务正常但 LAN 服务失败**：确认目标地址填写的是 LAN 设备真实 IP，而不是误填 `127.0.0.1`；检查目标设备服务监听地址和 LAN 访问策略。
 - **SSH / TCP / RDP / SMB 无法直接打开**：这是非 HTTP 服务的客户端访问方式限制，请按上文在访问端配置 cloudflared 或 WARP 访问方案。
 
-## 安全与隔离边界
-
-- 使用 Cloudflare Tunnel Token，不需要在本插件中填写 Cloudflare API Token。
-- Token 属于敏感凭据，不要发布到截图、日志、论坛或公开仓库；若泄露，请在 Cloudflare 控制台轮换对应 Tunnel Token。
-- 插件将 Token 写入路由器本地配置并通过受限权限的运行时文件交给 cloudflared；拥有路由器 root 权限的人仍可能读取本地凭据。
-- 默认直连 Cloudflare，不读取、不调用 OpenRung 或 PassWall 的代理端口。
-- 不修改默认网关、DHCP、DNS、网络接口和防火墙规则。
-- 不修改 OpenRung 或 PassWall 的生产逻辑。
-
 ## 版本与构建说明
 
 - LuCI 插件版本：`0.2.0`
