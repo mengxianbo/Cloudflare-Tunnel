@@ -1,9 +1,10 @@
-name: Build OpenWrt IPK
+name: Build and Release OpenWrt IPK
 
 on:
   workflow_dispatch:
   push:
     branches: [ main ]
+    tags: [ 'v*' ]
     paths:
       - 'luci-app-cloudflare-tunnel/**'
       - 'cloudflared/**'
@@ -12,7 +13,7 @@ on:
     - cron: '*/15 * * * *'
 
 permissions:
-  contents: read
+  contents: write
   actions: read
 
 concurrency:
@@ -148,3 +149,50 @@ jobs:
             *.log
           if-no-files-found: ignore
           retention-days: 14
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [gate, build]
+    if: needs.gate.outputs.should_build == 'true' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download all architecture packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: openwrt-24.10.8-*-ipk
+          path: downloaded
+          merge-multiple: false
+
+      - name: Prepare uniquely named release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          for dir in downloaded/openwrt-24.10.8-*-ipk; do
+            test -d "$dir"
+            arch="${dir##*openwrt-24.10.8-}"
+            arch="${arch%-ipk}"
+            count=0
+            for file in "$dir"/*.ipk; do
+              test -f "$file"
+              cp "$file" "release-assets/${file##*/}"
+              mv "release-assets/${file##*/}" "release-assets/${file##*/}" 2>/dev/null || true
+              base="${file##*/}"
+              cp "$file" "release-assets/${base%.ipk}-${arch}.ipk"
+              count=$((count + 1))
+            done
+            test "$count" -eq 2
+          done
+          test "$(find release-assets -maxdepth 1 -type f -name '*.ipk' | wc -l)" -eq 6
+          ls -lh release-assets/
+
+      - name: Create release and upload IPK packages
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Cloudflare Tunnel for OpenWrt ${{ github.ref_name }}
+          generate_release_notes: true
+          draft: false
+          prerelease: false
+          fail_on_unmatched_files: true
+          files: release-assets/*.ipk
