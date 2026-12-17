@@ -91,8 +91,10 @@
 		});
 		if (form) form.addEventListener('submit', function(ev) {
 			var submitter = ev.submitter;
-			if (submitter && (submitter.name || '').indexOf('cbi.rts.') === 0) return;
-			if (submitter && (submitter.name || '').indexOf('cbi.cts.') === 0) return;
+			var action = submitter ? (submitter.name || '') : '';
+			// Collapse only after the LuCI Save/Apply action. Per-tunnel
+			// start/stop/restart buttons must leave the current card expanded.
+			if (action !== 'cbi.apply' && action !== 'cbi.submit') return;
 			try { sessionStorage.setItem('cloudflare-tunnel-saved','1'); } catch(e) {}
 		});
 	}
