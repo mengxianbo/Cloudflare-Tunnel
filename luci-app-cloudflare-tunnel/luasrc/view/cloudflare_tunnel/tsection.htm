@@ -19,17 +19,14 @@
 				<span class="cloudflare-tunnel-toggle-text">编辑</span>
 			</div>
 			<% if self.addremove then -%>
-				<div class="cbi-section-remove cloudflare-tunnel-remove">
-					<input type="submit" name="cbi.rts.<%=self.config%>.<%=k%>" onclick="this.form.cbi_state='del-section'; return true" value="<%:删除%>" class="btn cbi-button" />
+				<div class="cloudflare-tunnel-remove">
+					<input type="submit" name="cbi.rts.<%=self.config%>.<%=k%>" onclick="this.form.cbi_state='del-section'; return true" value="<%:删除%>" class="btn cbi-button cloudflare-tunnel-delete" />
 				</div>
 			<%- end %>
 			<div class="cbi-section-node cloudflare-tunnel-details" id="cbi-<%=self.config%>-<%=k%>">
 				<%+cbi/ucisection%>
 			</div>
 		</div>
-	<%- end %>
-	<% if isempty then -%>
-		<div class="cloudflare-tunnel-empty"></div>
 	<%- end %>
 	<% if self.addremove then -%>
 		<div class="cbi-section-create">
@@ -39,20 +36,19 @@
 </div>
 <style>
 .cloudflare-tunnel-list .cloudflare-tunnel-card{position:relative;margin:0 0 12px;padding:0;border:1px solid var(--border-color-medium,#d8dce2);border-radius:12px;background:var(--background-color-low,#f7f8fa);overflow:hidden}
-.cloudflare-tunnel-list .cloudflare-tunnel-summary{display:flex;align-items:center;gap:12px;min-height:58px;padding:12px 16px;cursor:pointer;user-select:none}
+.cloudflare-tunnel-list .cloudflare-tunnel-summary{position:relative;display:flex;align-items:center;gap:12px;min-height:58px;padding:12px 164px 12px 16px;cursor:pointer;user-select:none}
 .cloudflare-tunnel-list .cloudflare-tunnel-summary-main{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
 .cloudflare-tunnel-list .cloudflare-tunnel-name{font-weight:600;overflow-wrap:anywhere}
 .cloudflare-tunnel-list .cloudflare-tunnel-meta,.cloudflare-tunnel-list .cloudflare-tunnel-state{font-size:.86em;color:var(--color-muted,#687386)}
-.cloudflare-tunnel-list .cloudflare-tunnel-toggle-text{display:inline-flex;align-items:center;justify-content:center;min-width:54px;padding:5px 8px;border:1px solid var(--border-color-medium,#d8dce2);border-radius:6px;font-size:.88em;letter-spacing:2px;white-space:nowrap;color:var(--primary-color,#2563eb)}
+.cloudflare-tunnel-list .cloudflare-tunnel-toggle-text{position:absolute;right:84px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;width:64px;min-width:64px;height:32px;box-sizing:border-box;padding:0 6px;border:1px solid var(--border-color-medium,#d8dce2);border-radius:6px;font-size:.88em;letter-spacing:3px;white-space:nowrap;word-break:keep-all;color:var(--primary-color,#2563eb);text-align:center}
 .cloudflare-tunnel-list .cloudflare-tunnel-card.is-open .cloudflare-tunnel-toggle-text{color:var(--color-base,#333)}
 .cloudflare-tunnel-list .cloudflare-tunnel-details{display:none;padding:8px 16px 16px;border-top:1px solid var(--border-color-medium,#d8dce2)}
 .cloudflare-tunnel-list .cloudflare-tunnel-card.is-open .cloudflare-tunnel-details{display:block}
-.cloudflare-tunnel-list .cloudflare-tunnel-remove{position:absolute;right:52px;top:14px;z-index:2}
-.cloudflare-tunnel-list .cloudflare-tunnel-remove input{display:inline-flex;align-items:center;justify-content:center;width:64px;min-width:64px;max-width:64px;box-sizing:border-box;white-space:nowrap;text-align:center;font-size:.82em;padding:4px 8px;flex:0 0 64px}
+.cloudflare-tunnel-list .cloudflare-tunnel-remove{position:absolute;right:12px;top:50%;z-index:3;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:64px;height:32px;margin:0;padding:0}
+.cloudflare-tunnel-list .cloudflare-tunnel-remove::before,.cloudflare-tunnel-remove::after{content:none!important;display:none!important}.cloudflare-tunnel-remove input{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;justify-content:center;width:64px;min-width:64px;max-width:64px;height:32px;box-sizing:border-box;white-space:nowrap;word-break:keep-all;text-align:center;font-family:inherit;font-size:.88em;letter-spacing:3px;padding:0 6px;margin:0;flex:0 0 64px;background-image:none}
 .cloudflare-tunnel-list .cloudflare-tunnel-card .cbi-value{max-width:100%}
 .cloudflare-tunnel-list .cloudflare-tunnel-card input,.cloudflare-tunnel-list .cloudflare-tunnel-card select{max-width:100%;box-sizing:border-box}
-.cloudflare-tunnel-list .cloudflare-tunnel-empty{display:none}
-@media(max-width:600px){.cloudflare-tunnel-list .cloudflare-tunnel-summary{gap:7px;padding:11px}.cloudflare-tunnel-list .cloudflare-tunnel-state{max-width:100px;text-align:right}.cloudflare-tunnel-list .cloudflare-tunnel-details{padding:8px 10px 12px}.cloudflare-tunnel-list .cloudflare-tunnel-remove{right:42px;top:12px}}
+@media(max-width:600px){.cloudflare-tunnel-list .cloudflare-tunnel-summary{gap:7px;padding:11px 150px 11px 11px}.cloudflare-tunnel-list .cloudflare-tunnel-state{max-width:100px;text-align:right}.cloudflare-tunnel-list .cloudflare-tunnel-toggle-text{right:78px;width:64px;min-width:64px}.cloudflare-tunnel-list .cloudflare-tunnel-remove{right:8px;top:50%}.cloudflare-tunnel-list .cloudflare-tunnel-details{padding:8px 10px 12px}}
 </style>
 <script>
 (function() {
