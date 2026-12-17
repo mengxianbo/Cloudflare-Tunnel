@@ -1,0 +1,51 @@
+#!/bin/sh /etc/rc.common
+
+USE_PROCD=1
+START=95
+STOP=10
+
+PROG=/usr/bin/cloudflared
+CONFIG=/etc/config/cloudflare_tunnel
+RUNDIR=/var/run/cloudflare-tunnel
+
+get_value() {
+	uci -q get "cloudflare_tunnel.main.$1"
+}
+
+start_service() {
+	[ "$(get_value enabled)" = "1" ] || return 0
+	[ -x "$PROG" ] || { logger -t cloudflare-tunnel "cloudflared binary not installed"; return 1; }
+
+	local token
+	token="$(get_value token)"
+	[ -n "$token" ] || { logger -t cloudflare-tunnel "Tunnel Token is empty"; return 1; }
+
+	mkdir -p "$RUNDIR"
+	chmod 700 "$RUNDIR"
+	printf '%s' "$token" > "$RUNDIR/token"
+	chmod 600 "$RUNDIR/token"
+	unset token
+
+	local loglevel protocol metrics
+	loglevel="$(get_value loglevel)"
+	protocol="$(get_value protocol)"
+	metrics="$(get_value metrics)"
+	[ -n "$loglevel" ] || loglevel=info
+	[ -n "$protocol" ] || protocol=auto
+	[ -n "$metrics" ] || metrics=127.0.0.1:20241
+
+	procd_open_instance
+	procd_set_param command "$PROG" tunnel --no-autoupdate --loglevel "$loglevel" --protocol "$protocol" --metrics "$metrics" run --token-file "$RUNDIR/token"
+	procd_set_param respawn 3600 5 5
+	procd_set_param stdout 1
+	procd_set_param stderr 1
+	procd_close_instance
+}
+
+stop_service() {
+	rm -f "$RUNDIR/token"
+}
+
+service_triggers() {
+	procd_add_reload_trigger cloudflare_tunnel
+}
