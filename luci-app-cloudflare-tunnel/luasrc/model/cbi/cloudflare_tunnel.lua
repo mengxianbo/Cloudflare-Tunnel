@@ -10,6 +10,11 @@ s.anonymous = true
 s.sortable = true
 s.template = "cbi/tblsection"
 
+s.remove = function(self, section)
+	sys.call("/etc/init.d/cloudflare-tunnel stop_tunnel " .. section .. " >/dev/null 2>&1")
+	self.map.uci:delete("cloudflare_tunnel", section)
+end
+
 s.add = function(self, section)
 	local id = "t" .. string.gsub(tostring(os.time()) .. tostring(math.random(1000,9999)), "[^%w]", "")
 	uci:section("cloudflare_tunnel", "tunnel", id, {
