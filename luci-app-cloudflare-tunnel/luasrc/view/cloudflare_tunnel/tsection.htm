@@ -13,7 +13,7 @@
 			<div class="cloudflare-tunnel-summary" role="button" tabindex="0" aria-expanded="false">
 				<div class="cloudflare-tunnel-summary-main">
 					<span class="cloudflare-tunnel-name"><%=pcdata(self.map:get(k, "name") or translate("未命名隧道"))%></span>
-					<span class="cloudflare-tunnel-meta"><%=pcdata(self.map:get(k, "protocol") or "auto")%></span>
+					<span class="cloudflare-tunnel-meta"><%=pcdata(string.upper(self.map:get(k, "service_type") or "http"))%> · Tunnel <%=pcdata(self.map:get(k, "protocol") or "auto")%></span>
 				</div>
 				<span class="cloudflare-tunnel-state"><% if self.map:get(k, "enabled") == "1" then %><%:已启用自启动%><% else %><%:未启用自启动%><% end %></span>
 				<span class="cloudflare-tunnel-chevron" aria-hidden="true">⌄</span>
