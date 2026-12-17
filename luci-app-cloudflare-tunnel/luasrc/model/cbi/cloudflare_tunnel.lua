@@ -21,6 +21,7 @@ s.add = function(self, section)
 	})
 	uci:save("cloudflare_tunnel")
 	uci:commit("cloudflare_tunnel")
+	sys.call("/etc/init.d/cloudflare-tunnel enable >/dev/null 2>&1")
 	luci.http.redirect(luci.dispatcher.build_url("admin", "services", "cloudflare_tunnel"))
 end
 
@@ -30,7 +31,14 @@ name.placeholder = "例如：NAS、网站、远程桌面"
 
 token = s:option(Value, "token", translate("Tunnel Token"))
 token.password = true
-token.rmempty = false
+token.rmempty = true
+token.write = function(self, section, value)
+	-- Password inputs are intentionally blank when editing an existing tunnel.
+	-- Only replace the stored secret when the user enters a new value.
+	if value and value ~= "" then
+		self.map.uci:set("cloudflare_tunnel", section, "token", value)
+	end
+end
 token.description = translate("填写此条 Tunnel 专属 Token。Token 保存在路由器配置中，请勿分享。")
 
 target = s:option(Value, "target", translate("内网目标地址"))
@@ -59,6 +67,7 @@ end
 local start = s:option(Button, "_start", translate("启动"))
 start.inputstyle = "apply"
 start.write = function(self, section)
+	sys.call("/etc/init.d/cloudflare-tunnel enable >/dev/null 2>&1")
 	sys.call("/etc/init.d/cloudflare-tunnel start_tunnel " .. section .. " >/dev/null 2>&1")
 end
 
