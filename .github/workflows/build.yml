@@ -56,19 +56,40 @@ jobs:
     if: needs.gate.outputs.should_build == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64
+            sdk_arch: x86_64-24.10.8
+            binary: cloudflared-linux-amd64
+            sha256: 0b11d07d65a43a66da5f9a883a8defe8aa5da0d69b4cfcf461601cd32cbf7657
+          - target: aarch64
+            sdk_arch: aarch64_generic-24.10.8
+            binary: cloudflared-linux-arm64
+            sha256: b577984c074b37547753266775915340caf31b43893d26f62093bec172b89ae9
+          - target: armhf
+            sdk_arch: arm_cortex-a7_neon-vfpv4-24.10.8
+            binary: cloudflared-linux-armhf
+            sha256: c9d42486f30350fe2ab6317438315f5316478c97e6369d9bae80bfa23f7c1c42
+    name: Build ${{ matrix.target }} packages
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Download and verify official Cloudflare cloudflared binary
         shell: bash
+        env:
+          CLOUDFLARED_VERSION: 2026.12.1
+          CLOUDFLARED_ASSET: ${{ matrix.binary }}
+          CLOUDFLARED_SHA256: ${{ matrix.sha256 }}
         run: |
           set -euo pipefail
           mkdir -p cloudflared/files/usr/bin
           curl -fL --retry 5 --retry-all-errors --retry-delay 10 \
-            https://github.com/cloudflare/cloudflared/releases/download/2026.12.1/cloudflared-linux-amd64 \
+            "https://github.com/cloudflare/cloudflared/releases/download/${CLOUDFLARED_VERSION}/${CLOUDFLARED_ASSET}" \
             -o cloudflared/files/usr/bin/cloudflared
-          echo "0b11d07d65a43a66da5f9a883a8defe8aa5da0d69b4cfcf461601cd32cbf7657  cloudflared/files/usr/bin/cloudflared" | sha256sum -c -
+          echo "${CLOUDFLARED_SHA256}  cloudflared/files/usr/bin/cloudflared" | sha256sum -c -
           chmod 0755 cloudflared/files/usr/bin/cloudflared
           file cloudflared/files/usr/bin/cloudflared
           test -s cloudflared/files/usr/bin/cloudflared
@@ -87,7 +108,7 @@ jobs:
       - name: Build packages with OpenWrt SDK
         uses: openwrt/gh-action-sdk@v8
         env:
-          ARCH: x86_64-24.10.8
+          ARCH: ${{ matrix.sdk_arch }}
           FEEDNAME: cloudflare_tunnel
           PACKAGES: luci-app-cloudflare-tunnel cloudflared
           NO_REFRESH_CHECK: true
@@ -111,7 +132,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: openwrt-24.10.8-x86_64-ipk
+          name: openwrt-24.10.8-${{ matrix.target }}-ipk
           path: verified-ipk/*.ipk
           if-no-files-found: error
           retention-days: 30
@@ -120,7 +141,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: build-diagnostics-${{ github.run_number }}
+          name: build-diagnostics-${{ matrix.target }}-${{ github.run_number }}
           path: |
             bin/**/*.log
             logs/**
