@@ -1,8 +1,8 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-cloudflare-tunnel
-PKG_VERSION:=0.1.0
-PKG_RELEASE:=3
+PKG_VERSION:=0.2.0
+PKG_RELEASE:=1
 PKG_LICENSE:=Apache-2.0
 PKG_MAINTAINER:=Cloudflare Tunnel LuCI
 
@@ -17,7 +17,7 @@ define Package/luci-app-cloudflare-tunnel
 endef
 
 define Package/luci-app-cloudflare-tunnel/description
- Chinese LuCI management interface for Cloudflare Tunnel.
+ Chinese multi-tunnel LuCI management interface for Cloudflare Tunnel.
 endef
 
 define Build/Compile
@@ -30,7 +30,6 @@ define Package/luci-app-cloudflare-tunnel/install
 	$(INSTALL_DATA) ./luasrc/model/cbi/cloudflare_tunnel.lua $(1)/usr/lib/lua/luci/model/cbi/cloudflare_tunnel.lua
 	$(INSTALL_DIR) $(1)/etc/config
 	$(INSTALL_CONF) ./root/etc/config/cloudflare_tunnel $(1)/etc/config/cloudflare_tunnel
-	$(INSTALL_DIR) $(1)/etc/init.d
 	$(INSTALL_BIN) ./root/etc/init.d/cloudflare-tunnel $(1)/etc/init.d/cloudflare-tunnel
 endef
 
