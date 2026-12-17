@@ -92,8 +92,28 @@ restart_tunnel() {
 	start_tunnel "$id"
 }
 
+migrate_legacy_config() {
+	local token enabled protocol
+	token="$(uci -q get cloudflare_tunnel.main.token)"
+	[ -n "$token" ] || return 0
+	[ -n "$(uci -q get cloudflare_tunnel.legacy)" ] && return 0
+	enabled="$(uci -q get cloudflare_tunnel.main.enabled)"
+	protocol="$(uci -q get cloudflare_tunnel.main.protocol)"
+	uci set cloudflare_tunnel.legacy='tunnel'
+	uci set cloudflare_tunnel.legacy.name='旧版隧道'
+	uci set cloudflare_tunnel.legacy.token="$token"
+	uci set cloudflare_tunnel.legacy.target='请在 Cloudflare 后台核对实际服务地址'
+	uci set cloudflare_tunnel.legacy.protocol="${protocol:-auto}"
+	uci set cloudflare_tunnel.legacy.enabled="${enabled:-0}"
+	uci delete cloudflare_tunnel.main
+	uci commit cloudflare_tunnel
+	unset token
+	logger -t cloudflare-tunnel "Migrated legacy single-tunnel configuration"
+}
+
 start() {
 	[ -x "$PROG" ] || { logger -t cloudflare-tunnel "cloudflared binary not installed"; return 1; }
+	migrate_legacy_config
 	mkdir -p "$RUNDIR"
 	chmod 700 "$RUNDIR"
 	config_load cloudflare_tunnel
