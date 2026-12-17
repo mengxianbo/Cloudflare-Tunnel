@@ -3,7 +3,6 @@ include $(TOPDIR)/rules.mk
 PKG_NAME:=cloudflared
 PKG_VERSION:=2026.12.1
 PKG_RELEASE:=1
-PKGARCH:=x86_64
 PKG_LICENSE:=Apache-2.0
 PKG_MAINTAINER:=Cloudflare
 
@@ -17,7 +16,7 @@ define Package/cloudflared
 endef
 
 define Package/cloudflared/description
- Official Cloudflare Tunnel daemon binary for OpenWrt x86_64.
+ Official Cloudflare Tunnel daemon binary for supported OpenWrt architectures.
 endef
 
 define Build/Prepare
