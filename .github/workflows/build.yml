@@ -1,0 +1,37 @@
+name: Build OpenWrt IPK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'luci-app-cloudflare-tunnel/**'
+      - 'cloudflared/**'
+      - '.github/workflows/build.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build packages with OpenWrt SDK
+        uses: openwrt/gh-action-sdk@v8
+        env:
+          ARCH: x86_64-24.10
+          FEEDNAME: cloudflare
+          PACKAGES: luci-app-cloudflare-tunnel cloudflared
+          NO_REFRESH_CHECK: true
+          BUILD_LOG: 1
+
+      - name: Upload IPK packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: openwrt-24.10.8-x86_64-ipk
+          path: bin/packages/**/*.ipk
+          if-no-files-found: error
+          retention-days: 30
