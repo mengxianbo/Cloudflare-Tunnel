@@ -93,7 +93,9 @@ jobs:
           PACKAGES: luci-app-cloudflare-tunnel cloudflared
           NO_REFRESH_CHECK: true
           BUILD_LOG: 1
-          INDEX: 1
+          # Package-index generation is unnecessary for standalone IPK artifacts.
+          # It fails in this SDK environment after both package compile targets finish.
+          INDEX: 0
 
       - name: Verify both expected IPK packages exist
         shell: bash
