@@ -8,27 +8,71 @@ on:
       - 'luci-app-cloudflare-tunnel/**'
       - 'cloudflared/**'
       - '.github/workflows/build.yml'
+  # If the current main commit has not built successfully, retry automatically.
+  schedule:
+    - cron: '*/15 * * * *'
 
 permissions:
   contents: read
+  actions: read
+
+concurrency:
+  group: cloudflare-tunnel-openwrt-build-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  build:
+  gate:
     runs-on: ubuntu-24.04
+    outputs:
+      should_build: ${{ steps.check.outputs.should_build }}
+    steps:
+      - name: Skip scheduled run when this commit already passed
+        id: check
+        uses: actions/github-script@v7
+        with:
+          script: |
+            if (context.eventName !== 'schedule') {
+              core.setOutput('should_build', 'true');
+              return;
+            }
+            const runs = await github.rest.actions.listWorkflowRuns({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: 'build.yml',
+              branch: 'main',
+              per_page: 30
+            });
+            const passed = runs.data.workflow_runs.find(run =>
+              run.head_sha === context.sha &&
+              run.conclusion === 'success' &&
+              run.id !== context.runId
+            );
+            core.setOutput('should_build', passed ? 'false' : 'true');
+            core.info(passed
+              ? 'This main commit already has a successful build; skipping.'
+              : 'No successful build exists for this main commit; retrying.');
+
+  build:
+    needs: gate
+    if: needs.gate.outputs.should_build == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Download official Cloudflare cloudflared binary
+      - name: Download and verify official Cloudflare cloudflared binary
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p cloudflared/files/usr/bin
-          curl -fL --retry 3 \
+          curl -fL --retry 5 --retry-all-errors --retry-delay 10 \
             https://github.com/cloudflare/cloudflared/releases/download/2026.12.1/cloudflared-linux-amd64 \
             -o cloudflared/files/usr/bin/cloudflared
           echo "0b11d07d65a43a66da5f9a883a8defe8aa5da0d69b4cfcf461601cd32cbf7657  cloudflared/files/usr/bin/cloudflared" | sha256sum -c -
           chmod 0755 cloudflared/files/usr/bin/cloudflared
+          file cloudflared/files/usr/bin/cloudflared
+          test -s cloudflared/files/usr/bin/cloudflared
 
       - name: Build packages with OpenWrt SDK
         uses: openwrt/gh-action-sdk@v8
@@ -40,10 +84,34 @@ jobs:
           BUILD_LOG: 1
           INDEX: 1
 
-      - name: Upload IPK packages
+      - name: Verify both expected IPK packages exist
+        shell: bash
+        run: |
+          set -euo pipefail
+          find bin -type f -name '*.ipk' -print
+          find bin -type f -name 'cloudflared_*.ipk' | grep -q .
+          find bin -type f -name 'luci-app-cloudflare-tunnel_*.ipk' | grep -q .
+          mkdir -p verified-ipk
+          find bin -type f \\( -name 'cloudflared_*.ipk' -o -name 'luci-app-cloudflare-tunnel_*.ipk' \\) -exec cp -v {} verified-ipk/ \\;
+          test "$(find verified-ipk -maxdepth 1 -name '*.ipk' | wc -l)" -eq 2
+
+      - name: Upload verified IPK packages
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: openwrt-24.10.8-x86_64-ipk
-          path: bin/packages/x86_64/packages/*.ipk
+          path: verified-ipk/*.ipk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Preserve build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-diagnostics-${{ github.run_number }}
+          path: |
+            bin/**/*.log
+            logs/**
+            *.log
+          if-no-files-found: ignore
+          retention-days: 14
