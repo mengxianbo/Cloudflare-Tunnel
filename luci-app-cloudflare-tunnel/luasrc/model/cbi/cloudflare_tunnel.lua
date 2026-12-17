@@ -6,7 +6,7 @@ m = Map("cloudflare_tunnel", translate("Cloudflare Tunnel"),
 
 s = m:section(TypedSection, "tunnel", translate("隧道列表"))
 -- Render each tunnel as a vertically stacked form, never as a wide table.
-s.template = "cbi/tsection"
+s.template = "cloudflare_tunnel/tsection"
 s.addremove = true
 s.anonymous = true
 s.sortable = true
@@ -28,7 +28,7 @@ s.add = function(self, section)
 	uci:save("cloudflare_tunnel")
 	uci:commit("cloudflare_tunnel")
 	sys.call("/etc/init.d/cloudflare-tunnel enable >/dev/null 2>&1")
-	luci.http.redirect(luci.dispatcher.build_url("admin", "services", "cloudflare_tunnel"))
+	luci.http.redirect(luci.dispatcher.build_url("admin", "services", "cloudflare_tunnel") .. "?edit=" .. id)
 end
 
 name = s:option(Value, "name", translate("服务名称"))
