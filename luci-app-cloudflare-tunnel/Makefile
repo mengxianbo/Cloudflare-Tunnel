@@ -28,6 +28,8 @@ define Package/luci-app-cloudflare-tunnel/install
 	$(INSTALL_DATA) ./luasrc/controller/cloudflare_tunnel.lua $(1)/usr/lib/lua/luci/controller/cloudflare_tunnel.lua
 	$(INSTALL_DIR) $(1)/usr/lib/lua/luci/model/cbi
 	$(INSTALL_DATA) ./luasrc/model/cbi/cloudflare_tunnel.lua $(1)/usr/lib/lua/luci/model/cbi/cloudflare_tunnel.lua
+	$(INSTALL_DIR) $(1)/usr/lib/lua/luci/view/cloudflare_tunnel
+	$(INSTALL_DATA) ./luasrc/view/cloudflare_tunnel/tsection.htm $(1)/usr/lib/lua/luci/view/cloudflare_tunnel/tsection.htm
 	$(INSTALL_DIR) $(1)/etc/config
 	$(INSTALL_CONF) ./root/etc/config/cloudflare_tunnel $(1)/etc/config/cloudflare_tunnel
 	$(INSTALL_DIR) $(1)/etc/init.d
