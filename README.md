@@ -20,9 +20,9 @@
 
 ## 正式版下载
 
-当前正式版本：**v0.2.0**
+当前正式版本：**v0.3.0**
 
-[打开 GitHub v0.2.0 Release 下载页](https://github.com/mengxianbo/Cloudflare-Tunnel/releases/tag/v0.2.0)
+[打开 GitHub v0.3.0 Release 下载页](https://github.com/mengxianbo/Cloudflare-Tunnel/releases/tag/v0.3.0)
 
 每种架构需要下载两个 IPK：一个是 `cloudflared` 运行程序包，另一个是 `luci-app-cloudflare-tunnel` 管理界面包。**两个包必须来自同一版本、同一架构，不能混用。**
 
@@ -36,7 +36,7 @@
 | `aarch64_generic-aarch64` | ARM64 / AArch64 | 符合 generic ARM64 ABI 的设备 |
 | `arm_cortex-a7_neon-vfpv4-armhf` | ARMHF | ARMv7 Cortex-A7 且具备 NEON、VFPv4 的设备 |
 
-以下平台**不在 v0.2.0 支持范围内**：32 位 x86、MIPS、MIPS LE，以及不符合上述 ARMHF 指令集条件的 ARM 设备。不能仅凭“ARM”或“64 位”字样判断兼容性，请核对设备实际架构和 OpenWrt 软件包架构。
+以下平台**不在 v0.3.0 支持范围内**：32 位 x86、MIPS、MIPS LE，以及不符合上述 ARMHF 指令集条件的 ARM 设备。不能仅凭“ARM”或“64 位”字样判断兼容性，请核对设备实际架构和 OpenWrt 软件包架构。
 
 建议先在路由器执行以下命令确认系统信息：
 
@@ -64,8 +64,8 @@ opkg update
 
 ```sh
 cd /tmp
-wget -O cloudflared.ipk https://github.com/mengxianbo/Cloudflare-Tunnel/releases/download/v0.2.0/cloudflared_2026.12.1-r1_x86_64-x86_64.ipk
-wget -O luci-app-cloudflare-tunnel.ipk https://github.com/mengxianbo/Cloudflare-Tunnel/releases/download/v0.2.0/luci-app-cloudflare-tunnel_0.2.0-r1_x86_64-x86_64.ipk
+wget -O cloudflared.ipk https://github.com/mengxianbo/Cloudflare-Tunnel/releases/download/v0.3.0/cloudflared_2026.12.2-r1_x86_64-x86_64.ipk
+wget -O luci-app-cloudflare-tunnel.ipk https://github.com/mengxianbo/Cloudflare-Tunnel/releases/download/v0.3.0/luci-app-cloudflare-tunnel_0.3.0-r1_x86_64-x86_64.ipk
 opkg install ./cloudflared.ipk ./luci-app-cloudflare-tunnel.ipk
 ```
 
@@ -73,8 +73,8 @@ opkg install ./cloudflared.ipk ./luci-app-cloudflare-tunnel.ipk
 
 ```sh
 cd /tmp
-wget -O cloudflared.ipk https://github.com/mengxianbo/Cloudflare-Tunnel/releases/download/v0.2.0/cloudflared_2026.12.1-r1_aarch64_generic-aarch64.ipk
-wget -O luci-app-cloudflare-tunnel.ipk https://github.com/mengxianbo/Cloudflare-Tunnel/releases/download/v0.2.0/luci-app-cloudflare-tunnel_0.2.0-r1_aarch64_generic-aarch64.ipk
+wget -O cloudflared.ipk https://github.com/mengxianbo/Cloudflare-Tunnel/releases/download/v0.3.0/cloudflared_2026.12.2-r1_aarch64_generic-aarch64.ipk
+wget -O luci-app-cloudflare-tunnel.ipk https://github.com/mengxianbo/Cloudflare-Tunnel/releases/download/v0.3.0/luci-app-cloudflare-tunnel_0.3.0-r1_aarch64_generic-aarch64.ipk
 opkg install ./cloudflared.ipk ./luci-app-cloudflare-tunnel.ipk
 ```
 
@@ -84,8 +84,8 @@ opkg install ./cloudflared.ipk ./luci-app-cloudflare-tunnel.ipk
 
 ```sh
 cd /tmp
-wget -O cloudflared.ipk https://github.com/mengxianbo/Cloudflare-Tunnel/releases/download/v0.2.0/cloudflared_2026.12.1-r1_arm_cortex-a7_neon-vfpv4-armhf.ipk
-wget -O luci-app-cloudflare-tunnel.ipk https://github.com/mengxianbo/Cloudflare-Tunnel/releases/download/v0.2.0/luci-app-cloudflare-tunnel_0.2.0-r1_arm_cortex-a7_neon-vfpv4-armhf.ipk
+wget -O cloudflared.ipk https://github.com/mengxianbo/Cloudflare-Tunnel/releases/download/v0.3.0/cloudflared_2026.12.2-r1_arm_cortex-a7_neon-vfpv4-armhf.ipk
+wget -O luci-app-cloudflare-tunnel.ipk https://github.com/mengxianbo/Cloudflare-Tunnel/releases/download/v0.3.0/luci-app-cloudflare-tunnel_0.3.0-r1_arm_cortex-a7_neon-vfpv4-armhf.ipk
 opkg install ./cloudflared.ipk ./luci-app-cloudflare-tunnel.ipk
 ```
 
@@ -101,7 +101,7 @@ opkg list-installed | grep -E '^(cloudflared|luci-app-cloudflare-tunnel) '
 
 ## 安装方式二：LuCI 图形界面
 
-1. 在电脑或手机浏览器打开 [v0.2.0 Release 下载页](https://github.com/mengxianbo/Cloudflare-Tunnel/releases/tag/v0.2.0)。
+1. 在电脑或手机浏览器打开 [v0.3.0 Release 下载页](https://github.com/mengxianbo/Cloudflare-Tunnel/releases/tag/v0.3.0)。
 2. 根据路由器架构，下载对应的两个 IPK：`cloudflared` 和 `luci-app-cloudflare-tunnel`。
 3. 登录 OpenWrt 管理页面，进入 **系统 → 软件包**。
 4. 在“上传软件包”区域选择并上传 `cloudflared` IPK，按页面提示安装。
@@ -223,10 +223,11 @@ opkg remove cloudflared
 
 ## 版本与构建说明
 
-- LuCI 插件版本：`0.2.0`
-- cloudflared 版本：`2026.12.1`
+- LuCI 插件版本：`0.3.0`
+- cloudflared 版本：`2026.12.2`
 - 构建目标：OpenWrt 24.10.8 SDK
 - 发布架构：x86_64、aarch64_generic、arm_cortex-a7_neon-vfpv4（ARMHF）
-- 正式版： [v0.2.0 Release](https://github.com/mengxianbo/Cloudflare-Tunnel/releases/tag/v0.2.0)
+- 正式版： [v0.3.0 Release](https://github.com/mengxianbo/Cloudflare-Tunnel/releases/tag/v0.3.0)
+- v0.3.0：升级官方 cloudflared 至 2026.12.2；构建时校验官方 SHA-256 和二进制版本；保留原有多隧道 UCI 配置与 LuCI 管理界面。
 
 GitHub Actions 编译和发布成功，代表对应目标的软件包已成功构建并上传；不等于所有品牌、型号和固件分支都已完成实体设备兼容性测试。请先确认架构和依赖，再在目标设备上安装验证。
